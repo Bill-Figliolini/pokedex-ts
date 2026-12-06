@@ -1,5 +1,4 @@
-import { createInterface } from "readline";
-import { CLICommand } from "./command.js";
+import { State } from "./state.js";
 
 export function cleanInput(input: string): string[] {
   return input
@@ -9,57 +8,22 @@ export function cleanInput(input: string): string[] {
     .map((word: string) => word.toLowerCase());
 }
 
-export function startREPL() {
-  const commands = getCommands();
+export function startREPL(state: State) {
+  state.cli.prompt();
 
-  const input = process.stdin;
-  const output = process.stdout;
+  state.cli
+    .on("line", (input) => {
+      const parsedInput = cleanInput(input);
+      if (parsedInput.length > 0) {
+        const command = state.commands[parsedInput[0]];
 
-  const userInterface = createInterface({ input, output });
-  userInterface.setPrompt("> ");
-
-  userInterface.prompt();
-
-  userInterface.on("line", (input) => {
-    const parsedInput = cleanInput(input);
-    if (parsedInput.length > 0) {
-      const command = commands[parsedInput[0]];
-
-      if (command === undefined) {
-        console.log("Unknown command");
-      } else {
-        command.callback(commands);
+        if (command === undefined) {
+          console.log("Unknown command");
+        } else {
+          command.callback(state);
+        }
       }
-    }
-    userInterface.prompt();
-  });
-}
-
-function commandExit() {
-  console.log("Closing the Pokedex... Goodbye!");
-  process.exit(0);
-}
-
-function commandHelp(commands: Record<string, CLICommand>) {
-  console.log("Welcome to the Pokedex!");
-  console.log("Usage:");
-  console.log("");
-  for (const command of Object.values(commands)) {
-    console.log(`${command.name}: ${command.description}`);
-  }
-}
-
-export function getCommands(): Record<string, CLICommand> {
-  return {
-    exit: {
-      name: "exit",
-      description: "Exit the Pokedex",
-      callback: commandExit,
-    },
-    help: {
-      name: "help",
-      description: "Prints the Pokedex's commands",
-      callback: commandHelp,
-    },
-  };
+      state.cli.prompt();
+    })
+    .on("close", () => process.exit(0));
 }
