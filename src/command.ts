@@ -12,6 +12,11 @@ export function getCommands(): Record<string, CLICommand> {
       description: "Prints the Pokedex's commands",
       callback: commandHelp,
     },
+    map: {
+      name: "map",
+      description: "Prints all known Locations on the map",
+      callback: commandMap,
+    },
   };
 }
 
@@ -28,3 +33,5 @@ function commandHelp(state: State) {
     console.log(`${command.name}: ${command.description}`);
   }
 }
+
+function commandMap(state: State) {}
