@@ -50,11 +50,8 @@ async function commandMap(state: State) {
 }
 
 async function commandMapb(state: State) {
-  let prevPage = 0;
-  if (state.LocationsPage > 0) {
-    prevPage = state.LocationsPage - 1;
-    state.LocationsPage--;
-  }
+  state.LocationsPage = Math.max(state.LocationsPage - 1, 0);
+  const prevPage = Math.max(state.LocationsPage - 1, 0);
   const locations = await state.api.fetchLocations(prevPage, 20);
   for (const location of locations.results) {
     console.log(location.name);
