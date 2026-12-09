@@ -12,7 +12,7 @@ export function startREPL(state: State) {
   state.cli.prompt();
 
   state.cli
-    .on("line", (input) => {
+    .on("line", async (input) => {
       const parsedInput = cleanInput(input);
       if (parsedInput.length > 0) {
         const command = state.commands[parsedInput[0]];
@@ -20,7 +20,11 @@ export function startREPL(state: State) {
         if (command === undefined) {
           console.log("Unknown command");
         } else {
-          command.callback(state);
+          try {
+            await command.callback(state);
+          } catch (err) {
+            console.log("Error: " + err);
+          }
         }
       }
       state.cli.prompt();

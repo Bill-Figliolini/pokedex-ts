@@ -1,3 +1,4 @@
+import { Pokeapi, ShallowLocations } from "./pokeapi.js";
 import { CLICommand, State } from "./state.js";
 
 export function getCommands(): Record<string, CLICommand> {
@@ -14,18 +15,23 @@ export function getCommands(): Record<string, CLICommand> {
     },
     map: {
       name: "map",
-      description: "Prints all known Locations on the map",
+      description: "Displays the next 20 locations",
       callback: commandMap,
+    },
+    mapb: {
+      name: "mapb",
+      description: "Displays the previous 20 locations",
+      callback: commandMapb,
     },
   };
 }
 
-function commandExit(state: State) {
+async function commandExit(state: State) {
   console.log("Closing the Pokedex... Goodbye!");
   state.cli.close();
 }
 
-function commandHelp(state: State) {
+async function commandHelp(state: State) {
   console.log("Welcome to the Pokedex!");
   console.log("Usage:");
   console.log("");
@@ -34,4 +40,23 @@ function commandHelp(state: State) {
   }
 }
 
-function commandMap(state: State) {}
+async function commandMap(state: State) {
+  let nextPage = state.LocationsPage;
+  const locations = await state.api.fetchLocations(nextPage, 20);
+  for (const location of locations.results) {
+    console.log(location.name);
+  }
+  state.LocationsPage++;
+}
+
+async function commandMapb(state: State) {
+  let prevPage = 0;
+  if (state.LocationsPage > 0) {
+    prevPage = state.LocationsPage - 1;
+    state.LocationsPage--;
+  }
+  const locations = await state.api.fetchLocations(prevPage, 20);
+  for (const location of locations.results) {
+    console.log(location.name);
+  }
+}

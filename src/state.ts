@@ -1,27 +1,31 @@
 import { createInterface, type Interface } from "readline";
 import { getCommands } from "./command.js";
-import { getApi, Pokeapi } from "./pokeapi.js";
+import { Pokeapi } from "./pokeapi.js";
 
 export type CLICommand = {
   name: string;
   description: string;
-  callback: (state: State) => void;
+  callback: (state: State) => Promise<void>;
 };
 
 export type State = {
   commands: Record<string, CLICommand>;
   cli: Interface;
+
   api: Pokeapi;
+  LocationsPage: number;
 };
 
 export function initState(): State {
   const cli = initCLI();
   const commands = getCommands();
-  const api = getApi();
+  const api = new Pokeapi();
+  const LocationsPage = 0;
   return {
     commands,
     cli,
     api,
+    LocationsPage,
   };
 }
 
