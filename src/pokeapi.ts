@@ -17,17 +17,25 @@ export class Pokeapi {
       const request = await fetch(url, {
         method: "get",
       });
+      if (!request.ok) {
+        throw new Error(`PokeAPI returned Error: ${request.status}`);
+      }
       return (await request.json()) as ShallowLocations;
     });
     return value;
   }
 
-  async fetchLocation(locationName: string): Promise<LocationDetails> {
+  async fetchLocation(
+    locationName: string,
+  ): Promise<LocationDetails | undefined> {
     const url = Pokeapi.baseURL + "location-area/" + locationName;
     const data = this.cache.existing_or_callback(url, async () => {
       const request = await fetch(url, {
         method: "get",
       });
+      if (!request.ok) {
+        return undefined;
+      }
       const response = await request.json();
 
       const pokemon: string[] = [];

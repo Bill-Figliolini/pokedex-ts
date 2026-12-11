@@ -63,9 +63,13 @@ async function commandMapb(state: State) {
   }
 }
 
-async function commandExplore(state: State, location: string) {
+async function commandExplore(state: State, location?: string) {
+  if (location === undefined) {
+    console.log("Please enter a Location name");
+    return;
+  }
   const location_details = await state.api.fetchLocation(location);
-  if (location_details.name != "") {
+  if (location_details !== undefined) {
     console.log(`Exploring ${location}...`);
     if (location_details.pokemon.length != 0) {
       console.log("Found Pokemon:");

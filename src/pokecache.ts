@@ -32,11 +32,14 @@ export class PokeCache {
     return result.data as T;
   }
 
-  existing_or_callback<T>(key: string, callback: () => T): T {
+  async existing_or_callback<T>(
+    key: string,
+    callback: () => Promise<T>,
+  ): Promise<T> {
     let cached_value = this.get<T>(key);
     if (cached_value === undefined) {
-      const value = callback();
-      this.add(key, value);
+      const value = await callback();
+      if (value !== undefined) this.add(key, value);
       cached_value = value;
     }
     return cached_value;
