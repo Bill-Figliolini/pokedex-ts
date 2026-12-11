@@ -21,7 +21,7 @@ export function startREPL(state: State) {
           console.log("Unknown command");
         } else {
           try {
-            await command.callback(state);
+            await command.callback(state, ...parsedInput.slice(1));
           } catch (err) {
             console.log("Error: " + err);
           }

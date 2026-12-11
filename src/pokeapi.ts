@@ -1,5 +1,8 @@
+import { PokeCache } from "./pokecache.js";
+
 export class Pokeapi {
   private static readonly baseURL = "https://pokeapi.co/api/v2/";
+  private cache = new PokeCache(300_000);
 
   constructor() {}
 
@@ -7,25 +10,41 @@ export class Pokeapi {
     page: number,
     pageSize: number,
   ): Promise<ShallowLocations> {
-    const request = await fetch(
+    const url =
       Pokeapi.baseURL +
-        `location-area/?limit=${pageSize}&offset=${page * pageSize}`,
-      {
+      `location-area/?limit=${pageSize}&offset=${page * pageSize}`;
+    let value = this.cache.existing_or_callback(url, async () => {
+      const request = await fetch(url, {
         method: "get",
-      },
-    );
-    const data = await request.json();
+      });
+      return (await request.json()) as ShallowLocations;
+    });
+    return value;
+  }
+
+  async fetchLocation(locationName: string): Promise<LocationDetails> {
+    const url = Pokeapi.baseURL + "location-area/" + locationName;
+    const data = this.cache.existing_or_callback(url, async () => {
+      const request = await fetch(url, {
+        method: "get",
+      });
+      const response = await request.json();
+
+      const pokemon: string[] = [];
+
+      for (const encounter of response.pokemon_encounters) {
+        pokemon.push(encounter.pokemon.name);
+      }
+
+      return {
+        name: response.name,
+        pokemon,
+      };
+    });
     return data;
   }
-  async fetchLocation(locationName: string): Promise<Location> {
-    const request = await fetch(
-      Pokeapi.baseURL + "location-area/" + locationName,
-      {
-        method: "get",
-      },
-    );
-    const data = await request.json();
-    return data;
+  closeCache() {
+    this.cache.stopReapLoop();
   }
 }
 export type ShallowLocations = {
@@ -34,4 +53,9 @@ export type ShallowLocations = {
 export type Location = {
   name: string;
   url: string;
+};
+
+export type LocationDetails = {
+  name: string;
+  pokemon: string[];
 };

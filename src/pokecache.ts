@@ -32,6 +32,16 @@ export class PokeCache {
     return result.data as T;
   }
 
+  existing_or_callback<T>(key: string, callback: () => T): T {
+    let cached_value = this.get<T>(key);
+    if (cached_value === undefined) {
+      const value = callback();
+      this.add(key, value);
+      cached_value = value;
+    }
+    return cached_value;
+  }
+
   stopReapLoop() {
     clearInterval(this.#reapIntervalId);
     this.#reapIntervalId = undefined;
