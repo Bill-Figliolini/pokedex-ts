@@ -51,6 +51,27 @@ export class Pokeapi {
     });
     return data;
   }
+
+  async fetchPokemon(pokemonName: string): Promise<PokemonDetails | undefined> {
+    const url = Pokeapi.baseURL + "pokemon/" + pokemonName;
+    const data = this.cache.existing_or_callback(url, async () => {
+      const request = await fetch(url, {
+        method: "get",
+      });
+      if (!request.ok) {
+        return undefined;
+      }
+      const response = await request.json();
+
+      return {
+        name: response.name,
+        catchRate: response.base_experience,
+      };
+    });
+
+    return data;
+  }
+
   closeCache() {
     this.cache.stopReapLoop();
   }
@@ -66,4 +87,9 @@ export type Location = {
 export type LocationDetails = {
   name: string;
   pokemon: string[];
+};
+
+export type PokemonDetails = {
+  name: string;
+  catchRate: number;
 };

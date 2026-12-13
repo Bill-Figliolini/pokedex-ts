@@ -27,6 +27,11 @@ export function getCommands(): Record<string, CLICommand> {
       description: "Explores the given location",
       callback: commandExplore,
     },
+    catch: {
+      name: "catch",
+      description: "Attempts to catch the specified pokemon",
+      callback: commandCatch,
+    },
   };
 }
 
@@ -81,5 +86,27 @@ async function commandExplore(state: State, location?: string) {
     }
   } else {
     console.log("Location not found");
+  }
+}
+
+async function commandCatch(state: State, pokemon?: string) {
+  if (pokemon === undefined) {
+    console.log("Please enter a Pokemon name");
+    return;
+  }
+
+  const pokemonDetails = await state.api.fetchPokemon(pokemon);
+  if (pokemonDetails !== undefined) {
+    console.log(`Throwing a Pokeball at ${pokemon}...`);
+    const catchAttempt = Math.random() * 400;
+
+    if (catchAttempt > pokemonDetails.catchRate) {
+      console.log(`${pokemon} was caught!`);
+      state.pokedex[pokemon] = pokemonDetails;
+    } else {
+      console.log(`${pokemon} got away...`);
+    }
+  } else {
+    console.log("Pokemon not found");
   }
 }
