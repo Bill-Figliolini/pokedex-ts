@@ -32,6 +32,16 @@ export function getCommands(): Record<string, CLICommand> {
       description: "Attempts to catch the specified pokemon",
       callback: commandCatch,
     },
+    inspect: {
+      name: "inspect",
+      description: "Inspects a specified caught pokemon",
+      callback: commandInspect,
+    },
+    pokedex: {
+      name: "Pokedex",
+      description: "Lists all caught pokemon",
+      callback: commandPokedex,
+    },
   };
 }
 
@@ -108,5 +118,24 @@ async function commandCatch(state: State, pokemon?: string) {
     }
   } else {
     console.log("Pokemon not found");
+  }
+}
+
+async function commandInspect(state: State, pokemon: string) {
+  const details = state.pokedex[pokemon];
+
+  if (details === undefined) {
+    console.log("You have not caught that pokemon");
+  } else {
+    for (const [field, value] of Object.entries(details)) {
+      console.log(`${field}: ${value}`);
+    }
+  }
+}
+
+async function commandPokedex(state: State) {
+  console.log("Your Pokedex:");
+  for (const pokemon in state.pokedex) {
+    console.log(pokemon);
   }
 }
